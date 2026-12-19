@@ -82,7 +82,7 @@ with zipfile.ZipFile(apk) as z:
     print(f"Assets inside apk: {len(assets)}")
     for i in assets:
         print(f"  {i.compress_size:>10} {i.file_size:>10}  {i.filename}")
-    stray = [i.filename for i in infos if i.filename.lower().endswith(
+    stray = [i.filename for i in infos if i.filename != 'DebugProbesKt.bin' and i.filename.lower().endswith(
         ('.gguf', '.bin', '.onnx', '.pt', '.pth', '.safetensors',
          '.so.dbg', '.debug', '.keystore', '.jks'))]
     if stray:
