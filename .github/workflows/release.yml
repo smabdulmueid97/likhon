@@ -145,35 +145,26 @@ jobs:
             echo "ANDROID_NDK_HOME=$ndk_home" >> "$GITHUB_ENV"
           fi
       - uses: dtolnay/rust-toolchain@stable
-        with: { targets: "aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android" }
+        # arm64 ships. x86_64 is built only for the CI emulator.
+        # No armv7 or i686, they bloat the apk for old devices.
+        with: { targets: "aarch64-linux-android,x86_64-linux-android" }
       - run: npm install
-      - name: Build apk, debug signed unless keystore secret is set
+      - name: Build arm64 release apk and sign it
         run: |
           set -euo pipefail
           npm run tauri android init -- --ci
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "Keystore secret found, building release apk and signing it"
-            npm run tauri android build -- --apk
+          rm -rf src-tauri/gen/android/app/build/outputs/apk
+          # Release build only, never --debug. One ABI only.
+          npm run tauri android build -- --apk --target aarch64
+          unsigned=$(find src-tauri/gen/android -path '*outputs/apk*release*unsigned*.apk' | head -1)
+          if [ -z "$unsigned" ]; then
             unsigned=$(find src-tauri/gen/android -path '*outputs/apk*release*.apk' | head -1)
-            test -n "$unsigned"
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/likhon.keystore"
-            build_tools=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | sort -V | tail -1)
-            "$build_tools/zipalign" -f 4 "$unsigned" "$RUNNER_TEMP/aligned.apk"
-            "$build_tools/apksigner" sign \
-              --ks "$RUNNER_TEMP/likhon.keystore" \
-              --ks-pass "pass:$ANDROID_KEYSTORE_PASSWORD" \
-              --ks-key-alias "$ANDROID_KEY_ALIAS" \
-              --key-pass "pass:$ANDROID_KEY_PASSWORD" \
-              --out likhon-android.apk "$RUNNER_TEMP/aligned.apk"
-            rm -f "$RUNNER_TEMP/likhon.keystore"
-          else
-            echo "No keystore secret, building debug signed test apk"
-            npm run tauri android build -- --apk --debug
-            apk=$(find src-tauri/gen/android -path '*outputs/apk*debug*.apk' | head -1)
-            test -n "$apk"
-            cp "$apk" likhon-android.apk
           fi
-          ls -lh likhon-android.apk
+          test -n "$unsigned"
+          echo "Unsigned arm64 release apk: $unsigned"
+          bash scripts/android-apk.sh sign "$unsigned" likhon-android.apk
+      - name: Verify arm64 apk, print part sizes, enforce 15 MiB
+        run: bash scripts/android-apk.sh check likhon-android.apk arm64-v8a 15
       # Upload before the emulator check, so the apk is saved even
       # if the emulator hangs, times out or the app fails to launch.
       - uses: actions/upload-artifact@v4
@@ -181,6 +172,20 @@ jobs:
           name: likhon-android
           path: likhon-android.apk
           if-no-files-found: error
+      - name: Build x86_64 release apk for the emulator only
+        run: |
+          set -euo pipefail
+          rm -rf src-tauri/gen/android/app/build/outputs/apk
+          npm run tauri android build -- --apk --target x86_64
+          unsigned=$(find src-tauri/gen/android -path '*outputs/apk*release*unsigned*.apk' | head -1)
+          if [ -z "$unsigned" ]; then
+            unsigned=$(find src-tauri/gen/android -path '*outputs/apk*release*.apk' | head -1)
+          fi
+          test -n "$unsigned"
+          echo "Unsigned x86_64 emulator apk: $unsigned"
+          # Emulator file only. It is not uploaded and not released.
+          bash scripts/android-apk.sh sign "$unsigned" likhon-android-emulator-x86_64.apk
+          bash scripts/android-apk.sh check likhon-android-emulator-x86_64.apk x86_64 15
       - name: Enable KVM for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -204,7 +209,7 @@ jobs:
           script: |
             timeout 60 adb wait-for-device
             for i in $(seq 1 60); do if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then echo "boot completed"; break; fi; if [ "$i" = "60" ]; then echo "::error::emulator boot timeout after 300s"; adb devices; exit 1; fi; sleep 5; done
-            timeout 120 adb install -r likhon-android.apk
+            timeout 120 adb install -r likhon-android-emulator-x86_64.apk
             adb shell am start -n com.nemonit.likhon/.MainActivity
             sleep 8
             adb shell pidof com.nemonit.likhon
@@ -287,7 +292,7 @@ jobs:
           sha256sum likhon-windows-x64.exe likhon-macos-universal.dmg \
             likhon-android.apk likhon-ios-unsigned.ipa > SHA256SUMS.txt
           cat SHA256SUMS.txt
-          notes="Pre-release. Unsigned builds, see README signing table. iOS ipa is unsigned, sideload only, not an App Store install. Android apk is debug signed unless a release keystore secret was set."
+          notes="Pre-release. Unsigned builds, see README signing table. iOS ipa is unsigned, sideload only, not an App Store install. Android apk is an arm64 release build, debug signed as a test build unless a release keystore secret was set, in which case it is release signed."
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber \
               likhon-windows-x64.exe likhon-macos-universal.dmg \
