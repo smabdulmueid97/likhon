@@ -18,6 +18,7 @@ env:
 jobs:
   windows:
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -57,6 +58,7 @@ jobs:
 
   macos:
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -87,6 +89,7 @@ jobs:
 
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       # Optional. When unset, a debug signed apk is built for testing.
       # Never commit a keystore or passwords. See docs/RELEASE.md.
@@ -171,25 +174,45 @@ jobs:
             cp "$apk" likhon-android.apk
           fi
           ls -lh likhon-android.apk
-      - name: Emulator install and launch check
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          script: |
-            adb install -r likhon-android.apk
-            adb shell am start -n com.nemonit.likhon/.MainActivity
-            sleep 8
-            adb shell pidof com.nemonit.likhon
-            adb logcat -d | tail -100
+      # Upload before the emulator check, so the apk is saved even
+      # if the emulator hangs, times out or the app fails to launch.
       - uses: actions/upload-artifact@v4
         with:
           name: likhon-android
           path: likhon-android.apk
           if-no-files-found: error
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm || echo "::warning::/dev/kvm missing, emulator will be slow"
+      - name: Emulator install and launch check
+        timeout-minutes: 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          cores: 2
+          ram-size: 4096M
+          heap-size: 1024M
+          disk-size: 4096M
+          emulator-boot-timeout: 600
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: |
+            timeout 60 adb wait-for-device
+            for i in $(seq 1 60); do if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then echo "boot completed"; break; fi; if [ "$i" = "60" ]; then echo "::error::emulator boot timeout after 300s"; adb devices; exit 1; fi; sleep 5; done
+            timeout 120 adb install -r likhon-android.apk
+            adb shell am start -n com.nemonit.likhon/.MainActivity
+            sleep 8
+            adb shell pidof com.nemonit.likhon
+            adb logcat -d | tail -100
 
   ios:
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -248,6 +271,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [windows, macos, android, ios]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/download-artifact@v4
         with:
