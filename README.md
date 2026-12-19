@@ -1,10 +1,10 @@
 # Likhon
 
-> **Pre-release.** No installers are published yet. Version 0.1.0 is a scaffold with 1 placeholder screen and a smoke command. Transcription, editing and export arrive in later tickets. Download buttons go live only when a draft release is checked and published by hand.
+> **Pre-release.** No installers are published yet. Version 0.1.0 is a scaffold with 1 placeholder screen and a smoke command. Editing and export arrive in later tickets. Download buttons go live only when a draft release is checked and published by hand.
 
 Offline subtitles that get Bangla and Arabic right.
 
-Version 0.1.0 is a scaffold with 1 placeholder screen. The screen shows the app name, the platform and the version. Transcription, editing and export arrive in later tickets. Nothing in this build uploads a file.
+Version 0.1.0 is a scaffold with 1 placeholder screen. The screen shows the app name, the platform and the version. Editing and export arrive in later tickets. Nothing in this build uploads a file.
 
 ## Download
 
@@ -21,7 +21,7 @@ No Apple Developer payment is part of this phase. A normal iOS install needs App
 
 ## What works in 0.1.0
 
-The Rust core crate reads and writes SRT and VTT cues. Bangla and Arabic cue text stays intact in the round trip tests. The Tauri 2 shell opens the placeholder screen on desktop and mobile build targets. Run the built app with `--smoke` and it prints one line, app name, version and platform, then exits with code 0 and no window. CI uses that line as a launch check after a silent Windows install and after mounting the macOS dmg.
+The Rust core crate reads and writes SRT and VTT cues. Bangla and Arabic cue text stays intact in the round trip tests. The core also decodes wav, mp3, flac, ogg and aac audio to 16 kHz mono and runs the Whisper tiny model behind a feature flag, with progress percent and cancel. The model is about 75 MB, is never bundled, and downloads on first run in a later ticket after a SHA256 check. Tiny model Bangla and Arabic accuracy is weak. A small model option arrives later. Mobile builds do not include the engine yet, so the apk stays under 15 MB. The Tauri 2 shell opens the placeholder screen on desktop and mobile build targets. Run the built app with `--smoke` and it prints one line, app name, version and platform, then exits with code 0 and no window. CI uses that line as a launch check after a silent Windows install and after mounting the macOS dmg.
 
 ## Build from source
 

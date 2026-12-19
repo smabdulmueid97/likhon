@@ -10,3 +10,5 @@ dist
 key.properties
 *.p12
 *.mobileprovision
+*.bin
+models/

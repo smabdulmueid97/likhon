@@ -3,12 +3,13 @@ Likhon third party notices
 
 Likhon itself is MIT licensed. See LICENSE.
 
-Version 0.1.0 is a placeholder scaffold. It does not bundle a Whisper
-model, whisper.cpp code, or font files yet. This file records the
-licences for the components the plan adds next, so no build ships
-them without attribution. When a component below is first bundled or
-downloaded by the app, keep this file in the repo and in the release
-notes, and ship the full licence text named here beside the files.
+Version 0.1.0 does not bundle a Whisper model or font files.
+The model downloads on first run in a later ticket, after a
+SHA256 check, and is never committed to git. Desktop builds
+compile whisper.cpp through the whisper-rs crate. Mobile builds
+do not include the engine yet, which keeps the apk under 15 MB.
+Keep this file in the repo and in the release notes, and ship
+the full licence text named here beside any bundled files.
 
 Whisper, model weights and reference code
 ------------------------------------------
@@ -66,6 +67,31 @@ Rules that matter for Likhon builds:
    Likhon plans to ship the fonts unmodified.
 5. The font names must not be used to promote Likhon without the
    written permission of the copyright holders.
+
+whisper-rs
+----------
+Licence: Unlicense OR MIT
+Source: https://github.com/tazz4843/whisper-rs
+Rust bindings for whisper.cpp. Used behind the likhon-core
+whisper feature, desktop builds only in this phase.
+
+Symphonia
+---------
+Copyright (c) 2019-2022 The Project Symphonia Developers
+Licence: Mozilla Public License, Version 2.0
+Source: https://github.com/pdeljanov/Symphonia
+Pure Rust audio decode for wav, mp3, flac, ogg vorbis, aac and
+mp4. MPL 2.0 is file level copyleft. Likhon uses the crate
+unmodified, so no Likhon source falls under the MPL. If a
+Symphonia file is ever modified, that file must stay MPL 2.0
+with its source available.
+
+Test clips
+----------
+English clip is generated speech from the ffmpeg flite filter.
+Bangla clip joins four Lingua Libre recordings by Titodutta
+from Wikimedia Commons, CC0 1.0. Detail sits in
+crates/likhon-core/tests/fixtures/README.md.
 
 Other components
 ----------------
