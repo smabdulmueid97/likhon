@@ -5,3 +5,8 @@ node_modules
 dist
 .DS_Store
 *.log
+*.keystore
+*.jks
+key.properties
+*.p12
+*.mobileprovision

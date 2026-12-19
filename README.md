@@ -1,5 +1,7 @@
 # Likhon
 
+> **Pre-release.** No installers are published yet. Version 0.1.0 is a scaffold with 1 placeholder screen and a smoke command. Transcription, editing and export arrive in later tickets. Download buttons go live only when a draft release is checked and published by hand.
+
 Offline subtitles that get Bangla and Arabic right.
 
 Version 0.1.0 is a scaffold with 1 placeholder screen. The screen shows the app name, the platform and the version. Transcription, editing and export arrive in later tickets. Nothing in this build uploads a file.
@@ -19,7 +21,7 @@ No Apple Developer payment is part of this phase. A normal iOS install needs App
 
 ## What works in 0.1.0
 
-The Rust core crate reads and writes SRT and VTT cues. Bangla and Arabic cue text stays intact in the round trip tests. The Tauri 2 shell opens the placeholder screen on desktop and mobile build targets.
+The Rust core crate reads and writes SRT and VTT cues. Bangla and Arabic cue text stays intact in the round trip tests. The Tauri 2 shell opens the placeholder screen on desktop and mobile build targets. Run the built app with `--smoke` and it prints one line, app name, version and platform, then exits with code 0 and no window. CI uses that line as a launch check after a silent Windows install and after mounting the macOS dmg.
 
 ## Build from source
 
