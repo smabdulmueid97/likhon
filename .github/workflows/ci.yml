@@ -10,3 +10,19 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy -p likhon-core --all-targets -- -D warnings
       - run: cargo test -p likhon-core
+  transcription:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Cache whisper tiny model
+        uses: actions/cache@v4
+        with:
+          path: /tmp/ggml-tiny.bin
+          key: ggml-tiny-be07e048
+      - name: Download model and check SHA256
+        run: sh scripts/download-model.sh /tmp/ggml-tiny.bin
+      - name: Transcribe English and Bangla clips
+        env:
+          LIKHON_TEST_MODEL: /tmp/ggml-tiny.bin
+        run: cargo test -p likhon-core --features whisper --test audio_transcribe -- --nocapture
