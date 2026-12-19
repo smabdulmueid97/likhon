@@ -5,6 +5,11 @@
 
 use std::fmt;
 
+/// One line printed by the smoke command. No window opens.
+pub fn smoke_line(version: &str, platform: &str) -> String {
+    format!("Likhon {version} {platform}")
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Cue {
     pub start_ms: u64,
@@ -187,6 +192,11 @@ mod tests {
             Cue::new(3_661_250, 3_663_000, "Mixed বাংলা and English line").unwrap(),
         ]
     }
+    #[test]
+    fn smoke_line_names_app_version_platform() {
+        assert_eq!(smoke_line("0.1.0", "linux"), "Likhon 0.1.0 linux");
+    }
+
     #[test]
     fn timestamp_round_trip() {
         assert_eq!(parse_timestamp("01:01:01,250").unwrap(), 3_661_250);
