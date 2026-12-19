@@ -4,3 +4,6 @@ main{max-width:820px;margin:0 auto;padding:48px 24px 80px}.mark{font-size:72px;m
 h1{font-size:48px;line-height:1.1}p{font-size:19px;line-height:1.55}.sample{background:#1a2129;padding:16px;border-radius:12px;font-size:24px}
 .downloads{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .downloads a{background:#7ee2a8;color:#0b120d;padding:16px;border-radius:12px;text-align:center;font-weight:700;text-decoration:none}
+.hero-line{font-size:28px;line-height:1.4;margin:8px 0}
+.hero-line[dir="rtl"]{text-align:right}
+.downloads .soon{background:#1a2129;color:#9fb0bd;padding:16px;border-radius:12px;text-align:center;font-weight:700;border:1px dashed #3a4652;cursor:not-allowed}
