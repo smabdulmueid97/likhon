@@ -1,7 +1,12 @@
-//! Subtitle basics for Likhon.
+//! Shared Rust core for Likhon.
 //!
-//! T3 scope only. This crate holds cues in memory and reads and writes
-//! SRT and VTT text. Transcription arrives in a later ticket.
+//! Cues and SRT and VTT text, audio decode to 16 kHz mono, and
+//! the transcription command. The Whisper engine sits behind the
+//! whisper feature so core tests stay fast and mobile builds stay
+//! small. The model file is never bundled and never committed.
+
+pub mod audio;
+pub mod transcribe;
 
 use std::fmt;
 
@@ -39,6 +44,11 @@ pub enum Error {
     InvalidTimestamp(String),
     InvalidCue(String),
     MissingVttHeader,
+    Audio(String),
+    EmptyAudio,
+    ModelMissing(std::path::PathBuf),
+    Transcribe(String),
+    Cancelled,
 }
 
 impl fmt::Display for Error {
@@ -50,6 +60,13 @@ impl fmt::Display for Error {
             Error::InvalidTimestamp(v) => write!(f, "invalid timestamp: {v}"),
             Error::InvalidCue(v) => write!(f, "invalid cue: {v}"),
             Error::MissingVttHeader => write!(f, "VTT text must start with WEBVTT"),
+            Error::Audio(v) => write!(f, "audio: {v}"),
+            Error::EmptyAudio => write!(f, "no audio samples found"),
+            Error::ModelMissing(path) => {
+                write!(f, "model file not found: {}", path.display())
+            }
+            Error::Transcribe(v) => write!(f, "transcription: {v}"),
+            Error::Cancelled => write!(f, "cancelled"),
         }
     }
 }
