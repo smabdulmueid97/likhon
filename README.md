@@ -8,13 +8,13 @@ Version 0.1.0 is a scaffold with 1 placeholder screen. The screen shows the app 
 
 ## Download
 
-Release files live at https://github.com/smabdulmueid97/likhon/releases/latest when a release is published. The website source sits in `website/` for GitHub Pages.
+No release is published yet, so there is no download link to click. The website in `website/` shows Coming soon buttons until a draft release is checked and published by hand.
 
 | System | File | Signing state |
 | --- | --- | --- |
 | Windows | `.exe` installer | Unsigned. Windows may show a warning on first open. |
 | macOS | `.dmg`, universal build target | Unsigned and not notarised. macOS may block first open until the user allows it in Settings. |
-| Android | `.apk` | Debug signed by the build tools in this phase. Install needs user approval for the source app. |
+| Android | `.apk`, arm64 release build only | Debug signed as a test build when no release keystore secret is set, release signed when it is. CI prints the signing state, verifies with apksigner, prints apk part sizes, and fails at 15 MiB or more. The x86_64 build is for the CI emulator only and is not released. |
 | iOS | `.ipa` | Unsigned sideload build only. It is not an App Store install and it needs a sideload tool plus a signing identity the user controls. |
 
 No Apple Developer payment is part of this phase. A normal iOS install needs Apple signing, so this repo states the limit in plain words instead of claiming a store ready file.
@@ -41,4 +41,4 @@ Android and iOS builds need the Android SDK and Xcode on the build machine. The 
 
 ## Licence
 
-MIT. See `LICENSE`.
+MIT. See `LICENSE`. Whisper and font licences are recorded in `NOTICE`. Neither is bundled in 0.1.0 yet.

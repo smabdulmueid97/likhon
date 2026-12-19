@@ -1,0 +1,75 @@
+Likhon third party notices
+===========================
+
+Likhon itself is MIT licensed. See LICENSE.
+
+Version 0.1.0 is a placeholder scaffold. It does not bundle a Whisper
+model, whisper.cpp code, or font files yet. This file records the
+licences for the components the plan adds next, so no build ships
+them without attribution. When a component below is first bundled or
+downloaded by the app, keep this file in the repo and in the release
+notes, and ship the full licence text named here beside the files.
+
+Whisper, model weights and reference code
+------------------------------------------
+Copyright (c) 2022 OpenAI
+Licence: MIT
+Source: https://github.com/openai/whisper
+
+The Whisper code and model weights are released under the MIT
+licence. Any copy, converted copy or quantised copy of the weights
+must keep the OpenAI copyright notice and the MIT permission notice.
+
+whisper.cpp and ggml
+--------------------
+Copyright (c) 2023-2026 The ggml authors
+Licence: MIT
+Source: https://github.com/ggml-org/whisper.cpp
+
+whisper.cpp is a separate project from OpenAI Whisper, with its own
+MIT notice. Keep both notices. Converted ggml model files carry the
+OpenAI weights notice above and the whisper.cpp notice here.
+
+MIT licence text, for the two components above:
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files, to deal in
+the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+the above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software. The
+software is provided as is, without warranty of any kind, express or
+implied. In no event shall the authors or copyright holders be liable
+for any claim, damages or other liability arising from, out of or in
+connection with the software or the use or other dealings in it.
+
+Fonts, Noto Sans Bengali and Noto Naskh Arabic
+-----------------------------------------------
+Copyright The Noto Project Authors
+Licence: SIL Open Font License, Version 1.1
+Sources: https://github.com/notofonts/bengali
+         https://github.com/notofonts/arabic
+Licence text: https://scripts.sil.org/OFL
+
+Rules that matter for Likhon builds:
+
+1. The fonts may be bundled, embedded and redistributed with the
+   app, free of charge, under the SIL Open Font License 1.1.
+2. The font files must not be sold by themselves.
+3. The copyright notice and the full OFL 1.1 text must ship with
+   every copy of the font files, in the repo and in any installer
+   that bundles them.
+4. A modified font must stay under the OFL 1.1 and must not use a
+   Reserved Font Name from the original font without permission.
+   Likhon plans to ship the fonts unmodified.
+5. The font names must not be used to promote Likhon without the
+   written permission of the copyright holders.
+
+Other components
+----------------
+Tauri, Rust crates and JavaScript packages keep their own licences
+in their own packages. Check the lockfiles before a public release
+and add any component with a notice duty to this file in the same
+change that adds the component.
