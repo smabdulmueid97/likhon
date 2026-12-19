@@ -3,6 +3,18 @@ name = "likhon-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Subtitle model and SRT and VTT handling for Likhon"
-
+description = "Subtitle model, audio decode and transcription for Likhon"
 authors.workspace = true
+
+[features]
+default = []
+# Whisper engine. Off by default so core tests stay fast and the
+# mobile shell stays small. The model file is never bundled and
+# never committed. It downloads on first run in a later ticket.
+whisper = ["dep:whisper-rs"]
+
+[dependencies]
+symphonia = { version = "0.5", default-features = false, features = [
+    "wav", "pcm", "mp3", "flac", "ogg", "vorbis", "aac", "isomp4", "adpcm", "alac",
+] }
+whisper-rs = { version = "0.16", optional = true }
