@@ -1,0 +1,8 @@
+[package]
+name = "likhon-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Subtitle model and SRT and VTT handling for Likhon"
+
+authors.workspace = true
