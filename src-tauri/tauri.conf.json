@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Likhon",
+  "version": "0.1.0",
+  "identifier": "com.nemonit.likhon",
+  "build": { "frontendDist": "../ui" },
+  "app": {
+    "windows": [{ "title": "Likhon", "width": 960, "height": 640, "minWidth": 640, "minHeight": 480 }],
+    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'" }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": ["icons/icon.png"],
+    "category": "Video",
+    "shortDescription": "Offline subtitles for Bangla and Arabic",
+    "longDescription": "Likhon makes subtitles on your own device. Bangla and Arabic text stays on the device in this build plan, with no account and no upload.",
+    "android": { "minSdkVersion": 24 },
+    "iOS": { "minimumSystemVersion": "15.0" }
+  }
+}
