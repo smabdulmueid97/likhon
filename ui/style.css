@@ -1,0 +1,4 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#f2f5f7}
+main{max-width:720px;margin:0 auto;padding:64px 24px}.mark{font-size:64px;margin:0;color:#7ee2a8}
+h1{font-size:56px;margin:8px 0}.promise{font-size:22px;line-height:1.4}.sample{font-size:24px;background:#1a2129;padding:16px;border-radius:12px}
+dl{display:grid;gap:12px}dl div{display:flex;gap:16px}dt{width:90px;color:#9fb0bd}dd{margin:0}
