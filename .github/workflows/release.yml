@@ -39,9 +39,15 @@ jobs:
             "${env:ProgramFiles(x86)}\Likhon\Likhon.exe"
           ) | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $app) { throw "Installed Likhon.exe not found" }
-          $out = & $app --smoke
+          # GUI subsystem app, stdout pipe can close early and panic a
+          # plain println. Read the smoke line from a file instead.
+          $smokeFile = Join-Path $env:RUNNER_TEMP "likhon-smoke.txt"
+          Remove-Item $smokeFile -ErrorAction SilentlyContinue
+          $proc = Start-Process -FilePath $app -ArgumentList @("--smoke", "--smoke-file", $smokeFile) -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Smoke exit $($proc.ExitCode)" }
+          if (-not (Test-Path $smokeFile)) { throw "Smoke file not written" }
+          $out = (Get-Content $smokeFile -Raw).Trim()
           Write-Host $out
-          if ($LASTEXITCODE -ne 0) { throw "Smoke exit $LASTEXITCODE" }
           if ($out -notmatch "^Likhon \S+ windows$") { throw "Bad smoke line: $out" }
       - uses: actions/upload-artifact@v4
         with:
@@ -111,10 +117,24 @@ jobs:
           echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
           sdkmanager_bin=$(find "$sdk_root/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort | tail -1)
           if [ -n "$sdkmanager_bin" ]; then
+            # yes dies with SIGPIPE, exit 141, once sdkmanager stops
+            # reading. With pipefail that fails the step even though
+            # licences were accepted, so tolerate it and check below.
+            set +o pipefail
             yes | "$sdkmanager_bin" --sdk_root="$sdk_root" --licenses >/dev/null || true
-            yes | "$sdkmanager_bin" --sdk_root="$sdk_root" --licenses
+            yes | "$sdkmanager_bin" --sdk_root="$sdk_root" --licenses || true
+            set -o pipefail
           else
             echo "sdkmanager not found under $sdk_root, licences accepted by setup-android"
+          fi
+          # Real check, not the pipe exit code. Accepted licences land
+          # as hash files under $sdk_root/licenses.
+          if [ -d "$sdk_root/licenses" ] && [ -n "$(ls -A "$sdk_root/licenses" 2>/dev/null)" ]; then
+            echo "Android SDK licences accepted:"
+            ls -1 "$sdk_root/licenses"
+          else
+            echo "::error::Android SDK licences not accepted, $sdk_root/licenses is missing or empty"
+            exit 1
           fi
           ndk_home=$(ls -d "$sdk_root"/ndk/* 2>/dev/null | sort -V | tail -1 || true)
           if [ -n "$ndk_home" ]; then
