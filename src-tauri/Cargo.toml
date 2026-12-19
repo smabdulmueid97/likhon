@@ -16,7 +16,14 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# Whisper engine on desktop only in T4. Mobile builds keep the
+# apk under 15 MB and return a plain error until the mobile
+# engine ticket. The model file is never bundled anywhere.
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 likhon-core = { path = "../crates/likhon-core" }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+likhon-core = { path = "../crates/likhon-core", features = ["whisper"] }
 
 # src-tauri is excluded from the root workspace, so the size
 # profile must live here too or the shipped binary ignores it.
