@@ -1,49 +1,93 @@
 name: Release
+
+# Tag v0.1.0 style. Builds exe, universal dmg, apk and unsigned ipa,
+# runs a launch smoke check per platform, then makes a DRAFT release
+# with SHA256 checksums. A person publishes the draft by hand.
+# workflow_dispatch builds and smoke checks only, no release.
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+
 permissions:
   contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
 jobs:
-  desktop:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: windows-latest
-            args: ""
-          - platform: macos-latest
-            args: "--target universal-apple-darwin"
-          - platform: ubuntu-22.04
-            args: ""
-    runs-on: ${{ matrix.platform }}
+  windows:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
-      - name: Linux system libraries
-        if: matrix.platform == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
       - run: npm install
-      - uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build NSIS exe installer
+        run: npm run tauri build -- --bundles nsis
+      - name: Silent install and smoke check
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem -Recurse src-tauri/target/release/bundle/nsis -Filter *.exe | Select-Object -First 1
+          if (-not $installer) { throw "No NSIS installer built" }
+          Copy-Item $installer.FullName likhon-windows-x64.exe
+          Start-Process -FilePath $installer.FullName -ArgumentList "/S" -Wait
+          $app = @(
+            "$env:LOCALAPPDATA\Likhon\Likhon.exe",
+            "$env:ProgramFiles\Likhon\Likhon.exe",
+            "${env:ProgramFiles(x86)}\Likhon\Likhon.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $app) { throw "Installed Likhon.exe not found" }
+          $out = & $app --smoke
+          Write-Host $out
+          if ($LASTEXITCODE -ne 0) { throw "Smoke exit $LASTEXITCODE" }
+          if ($out -notmatch "^Likhon \S+ windows$") { throw "Bad smoke line: $out" }
+      - uses: actions/upload-artifact@v4
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: "Likhon ${{ github.ref_name }}"
-          releaseBody: "Unsigned builds. See the README signing table before installing. The iOS file, when present, is an unsigned sideload build only."
-          releaseDraft: true
-          prerelease: false
-          args: ${{ matrix.args }}
+          name: likhon-windows
+          path: likhon-windows-x64.exe
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "aarch64-apple-darwin,x86_64-apple-darwin" }
+      - run: npm install
+      - name: Build universal dmg
+        run: npm run tauri build -- --target universal-apple-darwin --bundles dmg
+      - name: Mount dmg and smoke check
+        run: |
+          set -euo pipefail
+          dmg=$(find src-tauri/target -path '*bundle/dmg/*.dmg' | head -1)
+          test -n "$dmg"
+          cp "$dmg" likhon-macos-universal.dmg
+          hdiutil attach "$dmg" -mountpoint /tmp/likhon-dmg -nobrowse -quiet
+          app=$(find /tmp/likhon-dmg -maxdepth 1 -name '*.app' | head -1)
+          test -n "$app"
+          out=$("$app/Contents/MacOS/Likhon" --smoke)
+          echo "$out"
+          hdiutil detach /tmp/likhon-dmg -quiet
+          echo "$out" | grep -Eq '^Likhon [^ ]+ macos$'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: likhon-macos
+          path: likhon-macos-universal.dmg
+          if-no-files-found: error
 
   android:
     runs-on: ubuntu-latest
+    env:
+      # Optional. When unset, a debug signed apk is built for testing.
+      # Never commit a keystore or passwords. See docs/RELEASE.md.
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,16 +98,50 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with: { targets: "aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android" }
       - run: npm install
-      - name: Build unsigned release APK
+      - name: Build apk, debug signed unless keystore secret is set
         env:
           NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
         run: |
+          set -euo pipefail
           npm run tauri android init -- --ci
-          npm run tauri android build -- --apk
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "Keystore secret found, building release apk and signing it"
+            npm run tauri android build -- --apk
+            unsigned=$(find src-tauri/gen/android -path '*outputs/apk*release*.apk' | head -1)
+            test -n "$unsigned"
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/likhon.keystore"
+            build_tools=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | sort -V | tail -1)
+            "$build_tools/zipalign" -f 4 "$unsigned" "$RUNNER_TEMP/aligned.apk"
+            "$build_tools/apksigner" sign \
+              --ks "$RUNNER_TEMP/likhon.keystore" \
+              --ks-pass "pass:$ANDROID_KEYSTORE_PASSWORD" \
+              --ks-key-alias "$ANDROID_KEY_ALIAS" \
+              --key-pass "pass:$ANDROID_KEY_PASSWORD" \
+              --out likhon-android.apk "$RUNNER_TEMP/aligned.apk"
+            rm -f "$RUNNER_TEMP/likhon.keystore"
+          else
+            echo "No keystore secret, building debug signed test apk"
+            npm run tauri android build -- --apk --debug
+            apk=$(find src-tauri/gen/android -path '*outputs/apk*debug*.apk' | head -1)
+            test -n "$apk"
+            cp "$apk" likhon-android.apk
+          fi
+          ls -lh likhon-android.apk
+      - name: Emulator install and launch check
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: |
+            adb install -r likhon-android.apk
+            adb shell am start -n com.nemonit.likhon/.MainActivity
+            sleep 8
+            adb shell pidof com.nemonit.likhon
+            adb logcat -d | tail -100
       - uses: actions/upload-artifact@v4
         with:
-          name: likhon-android-apk
-          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          name: likhon-android
+          path: likhon-android.apk
           if-no-files-found: error
 
   ios:
@@ -73,14 +151,82 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - uses: dtolnay/rust-toolchain@stable
-        with: { targets: "aarch64-apple-ios" }
+        with: { targets: "aarch64-apple-ios,aarch64-apple-ios-sim" }
       - run: npm install
-      - name: Build unsigned IPA for sideload tools
+      - name: Init iOS project
+        run: npm run tauri ios init -- --ci
+      - name: Simulator build, install and launch check
         run: |
-          npm run tauri ios init -- --ci
-          npm run tauri ios build -- --no-sign
+          set -euo pipefail
+          npm run tauri ios build -- --target aarch64-sim --debug --no-sign || \
+            npm run tauri ios build -- --debug --no-sign
+          app=$(find src-tauri/gen/apple -name '*.app' | head -1)
+          test -n "$app"
+          device=$(xcrun simctl list devices available | grep -Eo 'iPhone [^(]+\([0-9A-F-]+\)' | head -1 | grep -Eo '[0-9A-F-]{36}')
+          test -n "$device"
+          xcrun simctl boot "$device" || true
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" com.nemonit.likhon
+          sleep 5
+          xcrun simctl terminate "$device" com.nemonit.likhon || true
+      - name: Unsigned ipa for sideload tools
+        run: |
+          set -euo pipefail
+          if ! npm run tauri ios build -- --no-sign; then
+            echo "Tauri ipa export failed, trying xcodebuild with signing off"
+            project=$(find src-tauri/gen/apple -maxdepth 2 -name '*.xcodeproj' | head -1)
+            test -n "$project"
+            scheme=$(xcodebuild -project "$project" -list | awk '/Schemes:/{flag=1;next} flag && NF {print $1; exit}')
+            xcodebuild -project "$project" -scheme "$scheme" -configuration release \
+              -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+              -derivedDataPath "$RUNNER_TEMP/ios-dd" build
+            app=$(find "$RUNNER_TEMP/ios-dd" -name '*.app' | head -1)
+            test -n "$app"
+            mkdir -p "$RUNNER_TEMP/Payload"
+            cp -R "$app" "$RUNNER_TEMP/Payload/"
+            (cd "$RUNNER_TEMP" && zip -qr likhon-ios-unsigned.ipa Payload)
+            cp "$RUNNER_TEMP/likhon-ios-unsigned.ipa" .
+          fi
+          if [ ! -f likhon-ios-unsigned.ipa ]; then
+            ipa=$(find src-tauri/gen/apple -name '*.ipa' | head -1)
+            test -n "$ipa"
+            cp "$ipa" likhon-ios-unsigned.ipa
+          fi
+          ls -lh likhon-ios-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: likhon-ios-unsigned-ipa
-          path: src-tauri/gen/apple/build/**/*.ipa
-          if-no-files-found: warn
+          name: likhon-ios
+          path: likhon-ios-unsigned.ipa
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos, android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums and draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          ls -lh
+          sha256sum likhon-windows-x64.exe likhon-macos-universal.dmg \
+            likhon-android.apk likhon-ios-unsigned.ipa > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          notes="Pre-release. Unsigned builds, see README signing table. iOS ipa is unsigned, sideload only, not an App Store install. Android apk is debug signed unless a release keystore secret was set."
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber \
+              likhon-windows-x64.exe likhon-macos-universal.dmg \
+              likhon-android.apk likhon-ios-unsigned.ipa SHA256SUMS.txt
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --draft --title "Likhon $GITHUB_REF_NAME" --notes "$notes" \
+              likhon-windows-x64.exe likhon-macos-universal.dmg \
+              likhon-android.apk likhon-ios-unsigned.ipa SHA256SUMS.txt
+          fi
