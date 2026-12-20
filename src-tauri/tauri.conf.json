@@ -22,6 +22,7 @@
     "shortDescription": "Offline subtitles for Bangla and Arabic",
     "longDescription": "Likhon makes subtitles on your own device. Bangla and Arabic text stays on the device in this build plan, with no account and no upload.",
     "android": { "minSdkVersion": 24 },
+    "macOS": { "minimumSystemVersion": "10.15" },
     "iOS": { "minimumSystemVersion": "15.0" }
   }
 }
