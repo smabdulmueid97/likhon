@@ -10,8 +10,8 @@ Files in the draft:
 | --- | --- | --- |
 | `likhon-windows-x64.exe` | NSIS installer, unsigned | Silent install with `/S`, then run installed app with `--smoke` |
 | `likhon-macos-universal.dmg` | Universal Apple silicon and Intel, unsigned, not notarised | Mount dmg, run app binary with `--smoke` |
-| `likhon-android.apk` | Arm64 release build only, debug signed as a test build by default, release signed when secrets below are set | apksigner verify, part sizes printed, under 15 MiB gate, then a separate x86_64 release build for the emulator install, launch and process check |
-| `likhon-ios-unsigned.ipa` | Unsigned, sideload tools only | Simulator build, install and launch, then unsigned ipa export |
+| `likhon-android.apk` | Arm64 release build only, release signed on tag builds, debug signed as a test build on manual runs | apksigner verify, part sizes printed, under 15 MiB gate, then a separate x86_64 release build for the emulator install, launch and process check |
+| `likhon-ios-unsigned.ipa` | Unsigned, sideload tools only | Simulator build and install, bundle name and version logged from the installed app plist, launch pid checked, then unsigned ipa export |
 
 The smoke command prints `Likhon <version> <platform>` and exits 0 with no window.
 
@@ -19,7 +19,9 @@ The smoke command prints `Likhon <version> <platform>` and exits 0 with no windo
 
 Never commit a keystore, a keystore password or a key password. The repo gitignore blocks keystore files, but secrets still belong only in GitHub Actions secrets.
 
-With no secrets set, CI still builds the release apk, then signs it with a throwaway debug key generated on the runner and prints DEBUG SIGNED in the log and the job summary. That apk installs for testers who allow the source, and it must be called a test build. It is not a debug build and it is not release signed.
+Tag builds set release signing mode and fail before signing when any of the four secrets below is missing, so a tag apk can never ship debug signed by accident. Manual workflow runs and the emulator apk always use debug signing mode, even when the secrets exist. CI signs those with a throwaway debug key generated on the runner and prints DEBUG SIGNED in the log and the job summary. That apk installs for testers who allow the source, and it must be called a test build. It is not a debug build and it is not release signed.
+
+Passwords reach apksigner through environment variables, never through command line arguments, and the decoded keystore is removed on exit even when signing fails. The check step prints the full apksigner verify output, including the signing certificate SHA256 digest, and copies that digest line into the job summary. No password or keystore content is printed.
 
 Size rules for the placeholder apk: release build only, arm64 only in the shipped file, x86_64 only for the emulator, Cargo release profile with opt-level z, LTO, one codegen unit, panic abort and strip. CI runs `scripts/android-apk.sh check`, which runs apksigner verify, prints the largest apk parts and every asset, fails on a second ABI, a model file, a debug file, a key file or an asset over 1 MiB, and fails when the apk reaches 15 MiB.
 
