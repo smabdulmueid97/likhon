@@ -150,6 +150,11 @@ jobs:
         with: { targets: "aarch64-linux-android,x86_64-linux-android" }
       - run: npm install
       - name: Build arm64 release apk and sign it
+        env:
+          # Tag builds must be release signed and fail without the
+          # keystore secrets. Manual runs stay debug signed test
+          # builds even when the secrets exist. See T3d.
+          LIKHON_SIGN_MODE: ${{ startsWith(github.ref, 'refs/tags/v') && 'release' || 'debug' }}
         run: |
           set -euo pipefail
           npm run tauri android init -- --ci
@@ -173,6 +178,8 @@ jobs:
           path: likhon-android.apk
           if-no-files-found: error
       - name: Build x86_64 release apk for the emulator only
+        env:
+          LIKHON_SIGN_MODE: debug
         run: |
           set -euo pipefail
           rm -rf src-tauri/gen/android/app/build/outputs/apk
@@ -239,7 +246,16 @@ jobs:
           xcrun simctl boot "$device" || true
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" "$app"
-          xcrun simctl launch "$device" com.nemonit.likhon
+          # Log the real bundle name and version, then launch and
+          # keep the pid simctl returns as the launch proof. The
+          # mobile entry point has no stdout smoke command, so the
+          # version line comes from the installed bundle plist.
+          bundle_name=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$app/Info.plist" 2>/dev/null || echo Likhon)
+          bundle_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")
+          echo "iOS simulator launch check: $bundle_name $bundle_version ios"
+          launch_out=$(xcrun simctl launch "$device" com.nemonit.likhon)
+          echo "$launch_out"
+          echo "$launch_out" | grep -Eq 'com\.nemonit\.likhon: [0-9]+'
           sleep 5
           xcrun simctl terminate "$device" com.nemonit.likhon || true
       - name: Unsigned ipa for sideload tools
@@ -292,7 +308,7 @@ jobs:
           sha256sum likhon-windows-x64.exe likhon-macos-universal.dmg \
             likhon-android.apk likhon-ios-unsigned.ipa > SHA256SUMS.txt
           cat SHA256SUMS.txt
-          notes="Pre-release. Unsigned builds, see README signing table. iOS ipa is unsigned, sideload only, not an App Store install. Android apk is an arm64 release build, debug signed as a test build unless a release keystore secret was set, in which case it is release signed."
+          notes="Pre-release. Unsigned desktop and iOS builds, see README signing table. iOS ipa is unsigned, sideload only, not an App Store install. Android apk is an arm64 release build signed with the release keystore. Tag builds fail when the keystore secrets are missing, so a published tag apk is never debug signed."
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber \
               likhon-windows-x64.exe likhon-macos-universal.dmg \
