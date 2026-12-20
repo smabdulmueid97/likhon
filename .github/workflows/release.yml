@@ -59,11 +59,11 @@ jobs:
   macos:
     runs-on: macos-latest
     timeout-minutes: 30
-      env:
-      # whisper.cpp ggml uses std::filesystem, which needs
-      # macOS 10.15. The Tauri default floor is 10.13, so the
-      # universal build failed in ggml-backend-reg.cpp, T3e.
-      MACOSX_DEPLOYMENT_TARGET: "10.15"
+    env:
+        # whisper.cpp ggml uses std::filesystem, which needs
+        # macOS 10.15. The Tauri default floor is 10.13, so the
+        # universal build failed in ggml-backend-reg.cpp, T3e.
+        MACOSX_DEPLOYMENT_TARGET: "10.15"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
