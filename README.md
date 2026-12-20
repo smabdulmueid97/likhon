@@ -14,7 +14,7 @@ No release is published yet, so there is no download link to click. The website 
 | --- | --- | --- |
 | Windows | `.exe` installer | Unsigned. Windows may show a warning on first open. |
 | macOS | `.dmg`, universal build target | Unsigned and not notarised. macOS may block first open until the user allows it in Settings. |
-| Android | `.apk`, arm64 release build only | Debug signed as a test build when no release keystore secret is set, release signed when it is. CI prints the signing state, verifies with apksigner, prints apk part sizes, and fails at 15 MiB or more. The x86_64 build is for the CI emulator only and is not released. |
+| Android | `.apk`, arm64 release build only | Tag builds are release signed and fail when the keystore secrets are missing. Manual runs are debug signed test builds. CI prints the signing state, verifies with apksigner, prints apk part sizes, and fails at 15 MiB or more. The x86_64 build is for the CI emulator only and is not released. |
 | iOS | `.ipa` | Unsigned sideload build only. It is not an App Store install and it needs a sideload tool plus a signing identity the user controls. |
 
 No Apple Developer payment is part of this phase. A normal iOS install needs Apple signing, so this repo states the limit in plain words instead of claiming a store ready file.
