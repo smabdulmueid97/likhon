@@ -10,18 +10,22 @@ Version 0.1.0 is a scaffold with 1 placeholder screen. The screen shows the app 
 
 No release is published yet, so there is no download link to click. The website in `website/` shows Coming soon buttons until a draft release is checked and published by hand.
 
-| System | File | Signing state |
-| --- | --- | --- |
-| Windows | `.exe` installer | Unsigned. Windows may show a warning on first open. |
-| macOS | `.dmg`, universal build target | Unsigned and not notarised. macOS may block first open until the user allows it in Settings. |
-| Android | `.apk`, arm64 release build only | Tag builds are release signed and fail when the keystore secrets are missing. Manual runs are debug signed test builds. CI prints the signing state, verifies with apksigner, prints apk part sizes, and fails at 15 MiB or more. The x86_64 build is for the CI emulator only and is not released. |
-| iOS | `.ipa` | Unsigned sideload build only. It is not an App Store install and it needs a sideload tool plus a signing identity the user controls. |
+| System | File | Built in CI | Launch checked in CI | Tried on a real device | Signing state |
+| --- | --- | --- | --- | --- | --- |
+| Windows | `.exe` installer | Yes, Release run 13 | Yes, silent install then smoke line | No | Unsigned. Windows may show a warning on first open. |
+| macOS 10.15 or later | `.dmg`, universal build target | Yes, Release run 13 | Yes, dmg mounted then smoke line | No | Unsigned and not notarised. macOS may block first open until the user allows it in Settings. |
+| Android | `.apk`, arm64 release build only | Yes, Release run 13, 6.58 MiB | Yes, CI emulator launch | No | Tag builds are release signed and fail when the keystore secrets are missing. Manual runs are debug signed test builds. CI verifies with apksigner and fails at 15 MiB or more. The x86_64 build is for the CI emulator only and is not released. |
+| iOS | `.ipa` | Yes, Release run 13 | Yes, CI simulator launch line | No | Unsigned sideload build only. It is not an App Store install and it needs a sideload tool plus a signing identity the user controls. |
 
 No Apple Developer payment is part of this phase. A normal iOS install needs Apple signing, so this repo states the limit in plain words instead of claiming a store ready file.
 
 ## What works in 0.1.0
 
-The Rust core crate reads and writes SRT and VTT cues. Bangla and Arabic cue text stays intact in the round trip tests. The core also decodes wav, mp3, flac, ogg and aac audio to 16 kHz mono and runs the Whisper tiny model behind a feature flag, with progress percent and cancel. The model is about 75 MB, is never bundled, and downloads on first run in a later ticket after a SHA256 check. Tiny model Bangla and Arabic accuracy is weak. A small model option arrives later. Mobile builds do not include the engine yet, so the apk stays under 15 MB. The Tauri 2 shell opens the placeholder screen on desktop and mobile build targets. Run the built app with `--smoke` and it prints one line, app name, version and platform, then exits with code 0 and no window. CI uses that line as a launch check after a silent Windows install and after mounting the macOS dmg.
+The Rust core crate reads and writes SRT and VTT cues. Bangla and Arabic cue text stays intact in the round trip tests. The core also decodes wav, mp3, flac, ogg and aac audio to 16 kHz mono and runs the Whisper tiny model behind a feature flag, with progress percent and cancel. The model is about 75 MB, is never bundled, and downloads on first run in a later ticket after a SHA256 check. Tiny model Bangla and Arabic accuracy is weak. A small model option arrives later. In v0.1 the mobile scope is editor and export only, with SRT import. There is no mobile transcription in v0.1. Mobile builds do not include the engine, so the apk stays under 15 MB. The macOS minimum is 10.15, because the transcription engine needs the filesystem support that arrived in that version. The Tauri 2 shell opens the placeholder screen on desktop and mobile build targets. Run the built app with `--smoke` and it prints one line, app name, version and platform, then exits with code 0 and no window. CI uses that line as a launch check after a silent Windows install and after mounting the macOS dmg.
+
+## Known issues
+
+No release is published yet and no build has been tried on a real device. Windows and macOS builds are unsigned, so both systems may warn or block on first open. The iOS file is an unsigned sideload build, not an App Store install. Manual Android builds are debug signed test builds until the release keystore is set. The Whisper tiny model is weak for Bangla and Arabic. In the CI transcript check it wrote Bangla speech in Latin letters, and it heard one English word wrong, Bangla as Bangladesh. The model download on first run is not wired yet. Editing and export screens arrive in a later ticket, so 0.1.0 still opens 1 placeholder screen.
 
 ## Build from source
 
