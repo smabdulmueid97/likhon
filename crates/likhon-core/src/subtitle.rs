@@ -614,6 +614,20 @@ mod tests {
     }
 
     #[test]
+    fn srt_comma_before_milliseconds() {
+        let cues = parse_srt("1\n00:00:01,250 --> 00:00:02,750\nhi\n").unwrap();
+        assert_eq!((cues[0].start_ms, cues[0].end_ms), (1250, 2750));
+        assert!(write_srt(&cues).contains("00:00:01,250 --> 00:00:02,750"));
+    }
+
+    #[test]
+    fn vtt_dot_before_milliseconds() {
+        let cues = parse_vtt("WEBVTT\n\n00:01.250 --> 00:02.750\nhi\n").unwrap();
+        assert_eq!((cues[0].start_ms, cues[0].end_ms), (1250, 2750));
+        assert!(write_vtt(&cues).contains("00:00:01.250 --> 00:00:02.750"));
+    }
+
+    #[test]
     fn srt_empty_input_is_no_cues() {
         assert_eq!(parse_srt("").unwrap(), Vec::new());
         assert_eq!(parse_srt("\n\n").unwrap(), Vec::new());
