@@ -18,3 +18,7 @@ symphonia = { version = "0.5", default-features = false, features = [
     "wav", "pcm", "mp3", "flac", "ogg", "vorbis", "aac", "isomp4", "adpcm", "alac",
 ] }
 whisper-rs = { version = "0.16", optional = true }
+
+[dev-dependencies]
+# T5 property tests. Dev only, so the shipped apk never sees it.
+proptest = "1"
