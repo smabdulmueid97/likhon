@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
-use crate::{audio, Cue, Error};
+use crate::{audio, Error};
 
 /// Tiny model, multilingual. About 75 MB on disk. Bangla and
 /// Arabic accuracy with tiny is weak. The README states that in
@@ -62,8 +62,32 @@ impl TranscribeRequest {
     }
 }
 
-/// One timed segment. Times are milliseconds from the start.
-pub type Segment = Cue;
+/// One timed segment from transcription. Times are milliseconds
+/// from the start. Turn segments into numbered subtitle cues
+/// with `likhon_core::subtitle::cues_from_segments`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Segment {
+    /// Start time in milliseconds from the start of the media.
+    pub start_ms: u64,
+    /// End time in milliseconds. Always after the start.
+    pub end_ms: u64,
+    /// Segment text as the engine returned it, trimmed.
+    pub text: String,
+}
+
+impl Segment {
+    /// Make a segment. Fails when the end is not after the start.
+    pub fn new(start_ms: u64, end_ms: u64, text: impl Into<String>) -> Result<Self, Error> {
+        if end_ms <= start_ms {
+            return Err(Error::InvalidRange { start_ms, end_ms });
+        }
+        Ok(Self {
+            start_ms,
+            end_ms,
+            text: text.into(),
+        })
+    }
+}
 
 /// Progress callback. Percent runs 0 to 100. Decode reports the
 /// first 5 percent, the model reports the rest, live as it runs.
@@ -173,7 +197,7 @@ fn run_engine(
         if text.is_empty() {
             continue;
         }
-        segments.push(Cue::new(start_ms, end_ms, text)?);
+        segments.push(Segment::new(start_ms, end_ms, text)?);
     }
     if let Ok(mut cb) = progress.lock() {
         cb(100);
