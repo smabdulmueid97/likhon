@@ -15,3 +15,8 @@ CC0 needs no attribution. This note keeps the source honest.
 The Whisper tiny model is not in this folder and not in git.
 CI downloads it with scripts/download-model.sh and checks its
 SHA256 before any transcription test runs.
+
+`sample.srt` and `sample.vtt`, T5 subtitle fixtures. Same 3 cues
+in both files, Bangla with a virama and zero width joiner,
+Arabic with a number and an English word, and a 2 line mixed
+cue. Written for this repo, no outside source.
