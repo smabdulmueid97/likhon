@@ -136,7 +136,7 @@ fn cancel_before_start_returns_cancelled() {
 /// Real model run. CI sets LIKHON_TEST_MODEL after downloading the
 /// tiny model with scripts/download-model.sh. Local runs without
 /// the variable skip in plain sight, they do not fake a pass.
-fn run_real_clip(clip: &str, language: &str) -> Option<Vec<likhon_core::Cue>> {
+fn run_real_clip(clip: &str, language: &str) -> Option<Vec<likhon_core::transcribe::Segment>> {
     let model = std::env::var("LIKHON_TEST_MODEL").ok()?;
     let percents = Arc::new(Mutex::new(Vec::<u8>::new()));
     let seen = percents.clone();
