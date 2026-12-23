@@ -1,0 +1,73 @@
+[
+  {
+    "expect": [],
+    "name": "clean sentence",
+    "text": "আমি বাংলায় কথা বলি।"
+  },
+  {
+    "expect": [],
+    "name": "clean conjunct with joiner",
+    "text": "ক্‍ষি"
+  },
+  {
+    "expect": [],
+    "name": "clean bangla digits",
+    "text": "সাল ২০২৬"
+  },
+  {
+    "expect": [
+      "BN01"
+    ],
+    "name": "latin transcript",
+    "text": "ami banglay kotha boli"
+  },
+  {
+    "expect": [
+      "BN02"
+    ],
+    "name": "trailing virama",
+    "text": "ক্"
+  },
+  {
+    "expect": [
+      "BN03"
+    ],
+    "name": "joiner at edge",
+    "text": "ক‍"
+  },
+  {
+    "expect": [
+      "BN04"
+    ],
+    "name": "vowel sign no base",
+    "text": "াক"
+  },
+  {
+    "expect": [
+      "BN05"
+    ],
+    "name": "decomposed nukta",
+    "text": "য়"
+  },
+  {
+    "expect": [
+      "BN06"
+    ],
+    "name": "space before danda",
+    "text": "আমি বলি ।"
+  },
+  {
+    "expect": [
+      "BN07"
+    ],
+    "name": "mixed digits",
+    "text": "সাল ২০2৬"
+  },
+  {
+    "expect": [
+      "BN08"
+    ],
+    "name": "double vowel sign",
+    "text": "কাি"
+  }
+]

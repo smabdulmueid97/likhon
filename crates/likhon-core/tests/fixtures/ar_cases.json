@@ -1,0 +1,80 @@
+[
+  {
+    "expect": [],
+    "name": "clean sentence",
+    "text": "السلام عليكم؟"
+  },
+  {
+    "expect": [],
+    "name": "clean arabic digits",
+    "text": "العدد ١٢٣"
+  },
+  {
+    "expect": [],
+    "name": "clean vowel marks",
+    "text": "بِسْمِ"
+  },
+  {
+    "expect": [
+      "AR01"
+    ],
+    "name": "latin transcript",
+    "text": "as salam alaykum"
+  },
+  {
+    "expect": [
+      "AR02"
+    ],
+    "name": "presentation form",
+    "text": "ﷲ"
+  },
+  {
+    "expect": [
+      "AR03"
+    ],
+    "name": "tatweel at edge",
+    "text": "سلامـ"
+  },
+  {
+    "expect": [
+      "AR04"
+    ],
+    "name": "vowel mark no base",
+    "text": "ِسلام"
+  },
+  {
+    "expect": [
+      "AR05"
+    ],
+    "name": "unclosed isolate",
+    "text": "سلام ⁦123"
+  },
+  {
+    "expect": [
+      "AR06"
+    ],
+    "name": "latin question mark",
+    "text": "كيف حالك?"
+  },
+  {
+    "expect": [
+      "AR06"
+    ],
+    "name": "space before arabic comma",
+    "text": "سلام ، عليكم"
+  },
+  {
+    "expect": [
+      "AR07"
+    ],
+    "name": "mixed digits",
+    "text": "العدد ١2٣"
+  },
+  {
+    "expect": [
+      "AR08"
+    ],
+    "name": "joiner at edge",
+    "text": "سلام‌"
+  }
+]
