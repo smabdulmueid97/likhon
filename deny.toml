@@ -11,11 +11,11 @@ allow = [
   "Apache-2.0 WITH LLVM-exception",
   "BSD-3-Clause",
   "MPL-2.0",
-  "Unicode-3.0",
   "Unlicense",
   "Zlib",
 ]
 confidence-threshold = 0.8
+unused-allowed-license = "allow"
 
 [licenses.private]
 ignore = true
