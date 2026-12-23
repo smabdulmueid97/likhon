@@ -2,13 +2,15 @@
 //!
 //! Subtitle cues and SRT and VTT text live in [`subtitle`]. Audio
 //! decode to 16 kHz mono lives in [`audio`] and the transcription
-//! command lives in [`transcribe`]. The Whisper engine sits
+//! command lives in [`transcribe`]. Bangla and Arabic text
+//! checks live in [`textcheck`]. The Whisper engine sits
 //! behind the whisper feature so core tests stay fast and mobile
 //! builds stay small. The model file is never bundled and never
 //! committed.
 
 pub mod audio;
 pub mod subtitle;
+pub mod textcheck;
 pub mod transcribe;
 
 pub use subtitle::{
