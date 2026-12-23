@@ -93,6 +93,15 @@ Bangla clip joins four Lingua Libre recordings by Titodutta
 from Wikimedia Commons, CC0 1.0. Detail sits in
 crates/likhon-core/tests/fixtures/README.md.
 
+unicode-bidi and unicode-segmentation
+-------------------------------------
+Licence: MIT OR Apache-2.0, for both crates
+Sources: https://github.com/unicode-rs/unicode-bidi
+         https://github.com/unicode-rs/unicode-segmentation
+Used by the T6 text checks for bidi direction and grapheme
+clusters. The licence gate in deny.toml allows MIT and
+Apache-2.0 and fails on a licence outside its list.
+
 Other components
 ----------------
 Tauri, Rust crates and JavaScript packages keep their own licences
