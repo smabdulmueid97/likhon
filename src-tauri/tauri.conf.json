@@ -3,10 +3,23 @@
   "productName": "Likhon",
   "version": "0.1.0",
   "identifier": "com.nemonit.likhon",
-  "build": { "frontendDist": "../ui" },
+  "build": {
+    "frontendDist": "../ui"
+  },
   "app": {
-    "windows": [{ "title": "Likhon", "width": 960, "height": 640, "minWidth": 640, "minHeight": 480 }],
-    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'" }
+    "windows": [
+      {
+        "title": "Likhon",
+        "width": 960,
+        "height": 640,
+        "minWidth": 640,
+        "minHeight": 480
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; media-src 'self' blob:; img-src 'self' data: blob:"
+    },
+    "withGlobalTauri": true
   },
   "bundle": {
     "active": true,
@@ -21,8 +34,14 @@
     "category": "Video",
     "shortDescription": "Offline subtitles for Bangla and Arabic",
     "longDescription": "Likhon makes subtitles on your own device. Bangla and Arabic text stays on the device in this build plan, with no account and no upload.",
-    "android": { "minSdkVersion": 24 },
-    "macOS": { "minimumSystemVersion": "10.15" },
-    "iOS": { "minimumSystemVersion": "15.0" }
+    "android": {
+      "minSdkVersion": 24
+    },
+    "iOS": {
+      "minimumSystemVersion": "15.0"
+    },
+    "macOS": {
+      "minimumSystemVersion": "10.15"
+    }
   }
 }
