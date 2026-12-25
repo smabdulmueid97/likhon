@@ -1,13 +1,75 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Likhon</title><link rel="stylesheet" href="style.css"></head>
-<body><main>
-<p class="mark">লিখন</p><h1>Likhon</h1>
-<p class="promise">Offline subtitles that get Bangla and Arabic right.</p>
-<p class="sample" lang="bn">আমি বাংলায় কথা বলি।</p>
-<p class="sample" lang="ar" dir="rtl">أنا أتحدث العربية.</p>
-<dl><div><dt>Version</dt><dd id="version">0.1.0</dd></div>
-<div><dt>Platform</dt><dd id="platform">checking</dd></div>
-<div><dt>Status</dt><dd>T3 scaffold. Transcription comes in the next tickets.</dd></div></dl>
-</main><script src="app.js"></script></body></html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Likhon</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="mark" lang="bn">লিখন</span><strong>Likhon</strong><span id="dirty" class="dirty" hidden>unsaved</span></div>
+  <nav class="toolbar" aria-label="Document">
+    <label class="btn" for="open-subs">Open subtitles</label>
+    <input id="open-subs" type="file" accept=".srt,.vtt" hidden>
+    <label class="btn" for="open-media">Open media</label>
+    <input id="open-media" type="file" accept="video/*,audio/*" hidden>
+    <button id="undo" type="button">Undo</button>
+    <button id="redo" type="button">Redo</button>
+    <button id="export-srt" type="button">Export SRT</button>
+    <button id="export-vtt" type="button">Export VTT</button>
+    <button id="about-open" type="button">About</button>
+  </nav>
+</header>
+<main class="layout">
+  <section class="player" aria-label="Player">
+    <div class="stage">
+      <video id="media" controls playsinline></video>
+      <p id="overlay" class="overlay" dir="auto"></p>
+      <p id="media-note" class="media-note">Open a video or audio file to play it here. Editing works without media too.</p>
+    </div>
+    <div class="player-row">
+      <button id="play" type="button">Play</button>
+      <span id="clock">00:00:00,000</span>
+      <button id="add-cue" type="button">Add cue at playhead</button>
+      <button id="shift-back" type="button">Shift all -100 ms</button>
+      <button id="shift-fwd" type="button">Shift all +100 ms</button>
+    </div>
+    <section class="issues" aria-label="Text issues">
+      <h2>Issues <span id="issue-count"></span></h2>
+      <ul id="issue-list"></ul>
+    </section>
+  </section>
+  <section class="cues" aria-label="Cues">
+    <ol id="cue-list"></ol>
+  </section>
+</main>
+<section id="edit-sheet" class="edit-sheet" aria-label="Edit cue" hidden>
+  <div class="sheet-head"><strong id="sheet-title">Cue</strong><button id="sheet-close" type="button">Close</button></div>
+  <label>Text <textarea id="sheet-text" rows="3" dir="auto"></textarea></label>
+  <div class="times">
+    <label>Start <input id="sheet-start" inputmode="numeric" placeholder="00:00:00,000"></label>
+    <label>End <input id="sheet-end" inputmode="numeric" placeholder="00:00:02,000"></label>
+  </div>
+  <p id="sheet-error" class="error" role="alert"></p>
+  <div class="sheet-actions">
+    <button data-nudge="start:-100" type="button">Start -100</button>
+    <button data-nudge="start:100" type="button">Start +100</button>
+    <button data-nudge="end:-100" type="button">End -100</button>
+    <button data-nudge="end:100" type="button">End +100</button>
+    <button id="sheet-split" type="button">Split at playhead</button>
+    <button id="sheet-merge" type="button">Merge with next</button>
+    <button id="sheet-delete" type="button">Delete</button>
+  </div>
+</section>
+<dialog id="about">
+  <h2>About Likhon</h2>
+  <p>Version <span id="about-version">0.1.0</span>. Platform <span id="about-platform">checking</span>.</p>
+  <p>Offline subtitles that get Bangla and Arabic right. No account, no upload.</p>
+  <p id="about-warning">iOS: unsigned build, sideload only. Apps signed with a free Apple ID expire after 7 days.</p>
+  <p>Licences: Likhon MIT. Noto Sans Bengali and Noto Naskh Arabic under the SIL Open Font License 1.1. Full list in the NOTICE file in the repo.</p>
+  <button id="about-close" type="button">Close</button>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,4 +1,42 @@
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#101418;color:#f2f5f7}
-main{max-width:720px;margin:0 auto;padding:64px 24px}.mark{font-size:64px;margin:0;color:#7ee2a8}
-h1{font-size:56px;margin:8px 0}.promise{font-size:22px;line-height:1.4}.sample{font-size:24px;background:#1a2129;padding:16px;border-radius:12px}
-dl{display:grid;gap:12px}dl div{display:flex;gap:16px}dt{width:90px;color:#9fb0bd}dd{margin:0}
+@font-face{font-family:"Noto Sans Bengali";src:url("fonts/noto-sans-bengali.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Noto Naskh Arabic";src:url("fonts/noto-naskh-arabic.woff2") format("woff2");font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans Bengali","Noto Naskh Arabic",sans-serif;background:#101418;color:#f2f5f7}
+button,.btn{min-height:44px;padding:10px 14px;border:1px solid #33404d;border-radius:10px;background:#1a2129;color:#f2f5f7;cursor:pointer;font:inherit;display:inline-flex;align-items:center}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #7ee2a8;outline-offset:2px}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #26313c}
+.brand{display:flex;gap:10px;align-items:center;font-size:20px}.mark{color:#7ee2a8;font-size:26px}
+.dirty{color:#ffd479;font-size:13px}.toolbar{display:flex;flex-wrap:wrap;gap:8px}
+.layout{display:grid;grid-template-columns:minmax(320px,5fr) minmax(320px,6fr);gap:16px;padding:16px;align-items:start}
+.stage{position:relative;background:#05070a;border-radius:14px;overflow:hidden;min-height:220px}
+video{width:100%;display:block;max-height:52vh;background:#05070a}
+.overlay{position:absolute;left:8px;right:8px;bottom:44px;margin:0;text-align:center;font-size:24px;line-height:1.45;text-shadow:0 1px 4px #000,0 0 8px #000;pointer-events:none;white-space:pre-line}
+.media-note{padding:12px 16px;color:#9fb0bd;margin:0}
+.player-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+#clock{font-variant-numeric:tabular-nums;color:#9fb0bd}
+.issues h2{font-size:16px}.issues ul{list-style:none;padding:0;display:grid;gap:8px}
+.issues li{display:flex;gap:8px;align-items:center;background:#1a2129;border-radius:10px;padding:8px 12px}
+.issues .code{color:#ffd479;font-weight:700}
+.cues ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:calc(100vh - 120px);overflow:auto}
+.cue{width:100%;text-align:start;display:grid;gap:4px;height:auto;padding:12px}
+.cue .when{color:#9fb0bd;font-size:13px;font-variant-numeric:tabular-nums}
+.cue .text{white-space:pre-line;font-size:18px;line-height:1.5}
+.cue.active{border-color:#7ee2a8;background:#16241c}
+.cue.selected{border-color:#ffd479}
+.edit-sheet{position:fixed;left:0;right:0;bottom:0;background:#161d25;border-top:1px solid #33404d;padding:16px;display:grid;gap:12px;max-height:72vh;overflow:auto}
+.edit-sheet[hidden]{display:none}
+.sheet-head{display:flex;justify-content:space-between;align-items:center}
+.edit-sheet label{display:grid;gap:6px}
+textarea,input{background:#0d1218;color:#f2f5f7;border:1px solid #33404d;border-radius:10px;padding:12px;font:inherit;min-height:44px}
+textarea{font-size:18px;line-height:1.5}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sheet-actions{display:flex;flex-wrap:wrap;gap:8px}
+.error{color:#ff9c9c;margin:0;min-height:1em}
+dialog{background:#161d25;color:#f2f5f7;border:1px solid #33404d;border-radius:14px;max-width:min(520px,92vw)}
+@media (max-width:720px){
+  .layout{grid-template-columns:1fr;padding:12px}
+  .cues ol{max-height:none}
+  .toolbar .btn,.toolbar button{flex:1 1 auto;justify-content:center}
+  .overlay{font-size:20px}
+}
