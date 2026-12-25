@@ -3,7 +3,10 @@ Likhon third party notices
 
 Likhon itself is MIT licensed. See LICENSE.
 
-Version 0.1.0 does not bundle a Whisper model or font files.
+Version 0.1.0 does not bundle a Whisper model. From T7 it
+bundles subset woff2 copies of the two Noto fonts below
+(ui/fonts, about 121 KB in total), under the SIL Open Font
+License 1.1 named there.
 The model downloads on first run in a later ticket, after a
 SHA256 check, and is never committed to git. Desktop builds
 compile whisper.cpp through the whisper-rs crate. Mobile builds
