@@ -35,6 +35,31 @@
       <button id="shift-back" type="button">Shift all -100 ms</button>
       <button id="shift-fwd" type="button">Shift all +100 ms</button>
     </div>
+    <section class="transcribe" aria-label="Transcribe">
+      <h2>Transcribe</h2>
+      <p id="transcribe-banner" class="banner" role="alert" hidden></p>
+      <div class="transcribe-row">
+        <label>Language
+          <select id="transcribe-language">
+            <option value="auto">Auto</option>
+            <option value="bn">Bangla</option>
+            <option value="ar">Arabic</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <button id="transcribe-media" type="button">Choose media file</button>
+        <span id="transcribe-media-name" class="file-name">No media file chosen</span>
+        <button id="transcribe-model" type="button">Choose model file</button>
+        <span id="transcribe-model-name" class="file-name">No model file chosen</span>
+      </div>
+      <div class="transcribe-row">
+        <button id="transcribe-run" type="button">Transcribe</button>
+        <button id="transcribe-cancel" type="button" disabled>Cancel</button>
+        <progress id="transcribe-progress" max="100" value="0"></progress>
+        <span id="transcribe-percent">0%</span>
+      </div>
+      <p id="transcribe-status" class="media-note">Runs on this device. The model file is never bundled.</p>
+    </section>
     <section class="issues" aria-label="Text issues">
       <h2>Issues <span id="issue-count"></span></h2>
       <ul id="issue-list"></ul>

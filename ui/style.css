@@ -40,3 +40,10 @@ dialog{background:#161d25;color:#f2f5f7;border:1px solid #33404d;border-radius:1
   .toolbar .btn,.toolbar button{flex:1 1 auto;justify-content:center}
   .overlay{font-size:20px}
 }
+
+.transcribe h2{font-size:16px}
+.transcribe-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.transcribe select{background:#0d1218;color:#f2f5f7;border:1px solid #33404d;border-radius:10px;padding:10px;font:inherit;min-height:44px}
+.file-name{color:#9fb0bd;font-size:13px;overflow-wrap:anywhere}
+.banner{background:#3a2c10;border:1px solid #ffd479;color:#ffe1a1;border-radius:10px;padding:12px;margin:8px 0}
+progress{flex:1 1 160px;height:20px}
