@@ -51,6 +51,8 @@ connection with the software or the use or other dealings in it.
 
 Fonts, Noto Sans Bengali and Noto Naskh Arabic
 -----------------------------------------------
+Copyright 2017 Google Inc. All Rights Reserved. (Noto Sans Bengali)
+Copyright 2019-2020 Google LLC. All Rights Reserved. (Noto Naskh Arabic)
 Copyright The Noto Project Authors
 Licence: SIL Open Font License, Version 1.1
 Sources: https://github.com/notofonts/bengali
@@ -67,7 +69,12 @@ Rules that matter for Likhon builds:
    that bundles them.
 4. A modified font must stay under the OFL 1.1 and must not use a
    Reserved Font Name from the original font without permission.
-   Likhon plans to ship the fonts unmodified.
+   The bundled woff2 files are subsets, which count as Modified
+   Versions. No Reserved Font Name is declared after either
+   copyright statement, checked 26 December 2026, so the subsets
+   keep their names. The full OFL text and each copyright notice
+   sit beside the font files in ui/fonts, in
+   noto-sans-bengali.LICENSE.txt and noto-naskh-arabic.LICENSE.txt.
 5. The font names must not be used to promote Likhon without the
    written permission of the copyright holders.
 
