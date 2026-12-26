@@ -48,7 +48,7 @@
   var MAX_UNDO = 100;
   var MAX_CHARS_PER_LINE = 42;
   var MAX_LINES_PER_CUE = 2;
-  var MAX_CHARS_PER_SECOND = 20;
+  var MAX_CHARS_PER_SECOND = 17;
   function cloneCues(cues) {
     return cues.map((cue) => ({ ...cue }));
   }
