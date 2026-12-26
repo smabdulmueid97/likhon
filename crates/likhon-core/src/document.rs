@@ -11,7 +11,7 @@ use crate::subtitle::{
     merge_cues, parse_srt, parse_timestamp, parse_vtt, renumber, shift_cues, write_srt, write_vtt,
     Cue, Error,
 };
-use crate::textcheck::{check_text, TextIssue};
+use crate::textcheck::{check_cue, CheckOptions, TextIssue};
 
 /// Undo steps kept. The T7 ticket asks for at least 50.
 pub const MAX_UNDO_STEPS: usize = 100;
@@ -116,12 +116,21 @@ impl Document {
         }
     }
 
-    /// T6 issues for every cue, in cue order. Recomputed on
-    /// each call, so an edit is reflected at once.
+    /// Issues for every cue, in cue order, with the default
+    /// layout limits. Recomputed on each call, so an edit is
+    /// reflected at once.
     pub fn issues(&self) -> Vec<CueIssue> {
+        self.issues_with_options(&CheckOptions::default())
+    }
+
+    /// Issues for every cue with caller layout limits,
+    /// characters per line, lines per cue and characters
+    /// per second. Each cue goes through check_cue, the
+    /// same entry point a cue list check would call.
+    pub fn issues_with_options(&self, options: &CheckOptions) -> Vec<CueIssue> {
         let mut out = Vec::new();
         for (cue, item) in self.cues.iter().enumerate() {
-            for issue in check_text(&item.text) {
+            for issue in check_cue(&item.text, item.start_ms, item.end_ms, options) {
                 out.push(CueIssue { cue, issue });
             }
         }

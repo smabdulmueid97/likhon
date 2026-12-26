@@ -66,6 +66,31 @@ pub enum Direction {
 /// clusters. Longer lines get TX04.
 pub const MAX_LINE_GRAPHEMES: usize = 42;
 
+/// Layout limits for one cue. The defaults are the subtitle
+/// norms Likhon ships with, 42 characters per line, 2 lines
+/// per cue and 20 characters per second. A caller may pass
+/// other limits, for a phone screen or a broadcast spec.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CheckOptions {
+    /// Longest line allowed, in grapheme clusters. TX04.
+    pub max_chars_per_line: usize,
+    /// Most lines allowed in one cue. TX05.
+    pub max_lines_per_cue: usize,
+    /// Fastest reading speed allowed, grapheme clusters per
+    /// second of cue time. TX06.
+    pub max_chars_per_second: usize,
+}
+
+impl Default for CheckOptions {
+    fn default() -> Self {
+        Self {
+            max_chars_per_line: MAX_LINE_GRAPHEMES,
+            max_lines_per_cue: 2,
+            max_chars_per_second: 20,
+        }
+    }
+}
+
 /// Count grapheme clusters, the units a reader sees. A
 /// Bangla conjunct joined with a virama counts as one.
 pub fn grapheme_count(text: &str) -> usize {
@@ -128,9 +153,16 @@ fn is_latin(c: char) -> bool {
     c.is_ascii_alphabetic()
 }
 
-/// General checks plus the script checks the text calls for.
+/// General checks plus the script checks the text calls for,
+/// with the default layout limits.
 pub fn check_text(text: &str) -> Vec<TextIssue> {
-    let mut out = check_general(text);
+    check_text_with_options(text, &CheckOptions::default())
+}
+
+/// General checks plus the script checks the text calls for,
+/// with caller layout limits for the line length check.
+pub fn check_text_with_options(text: &str, options: &CheckOptions) -> Vec<TextIssue> {
+    let mut out = check_general(text, options);
     if text.chars().any(is_bangla) {
         out.extend(check_bangla_inner(text, false));
     }
@@ -145,7 +177,7 @@ pub fn check_text(text: &str) -> Vec<TextIssue> {
 /// when no Bangla letter is present, so a Bangla transcript
 /// in Latin letters does not pass as clean.
 pub fn check_bangla(text: &str) -> Vec<TextIssue> {
-    let mut out = check_general(text);
+    let mut out = check_general(text, &CheckOptions::default());
     out.extend(check_bangla_inner(text, true));
     sort_issues(&mut out);
     out
@@ -154,8 +186,54 @@ pub fn check_bangla(text: &str) -> Vec<TextIssue> {
 /// Arabic checks, forced. Latin letters are flagged even
 /// when no Arabic letter is present.
 pub fn check_arabic(text: &str) -> Vec<TextIssue> {
-    let mut out = check_general(text);
+    let mut out = check_general(text, &CheckOptions::default());
     out.extend(check_arabic_inner(text, true));
+    sort_issues(&mut out);
+    out
+}
+
+/// Every check for one timed cue. Text checks plus the
+/// layout checks that need the cue times, lines per cue
+/// TX05 and characters per second TX06. This is the one
+/// entry point the document issues method calls per cue, so
+/// checking a cue list is checking each cue with this.
+pub fn check_cue(text: &str, start_ms: u64, end_ms: u64, options: &CheckOptions) -> Vec<TextIssue> {
+    let mut out = check_text_with_options(text, options);
+    let lines = if text.is_empty() {
+        0
+    } else {
+        text.split('\n').count()
+    };
+    if lines > options.max_lines_per_cue {
+        out.push(issue(
+            "TX05",
+            Severity::Warning,
+            0,
+            text.len(),
+            &format!("cue has more than {} lines", options.max_lines_per_cue),
+            None,
+        ));
+    }
+    let duration_ms = end_ms.saturating_sub(start_ms);
+    let graphemes = grapheme_count(text);
+    if duration_ms > 0
+        && graphemes.saturating_mul(1000)
+            > options
+                .max_chars_per_second
+                .saturating_mul(duration_ms as usize)
+    {
+        out.push(issue(
+            "TX06",
+            Severity::Warning,
+            0,
+            text.len(),
+            &format!(
+                "cue reads faster than {} characters per second",
+                options.max_chars_per_second
+            ),
+            None,
+        ));
+    }
     sort_issues(&mut out);
     out
 }
@@ -164,7 +242,7 @@ fn sort_issues(out: &mut [TextIssue]) {
     out.sort_by_key(|i| (i.start, i.code));
 }
 
-fn check_general(text: &str) -> Vec<TextIssue> {
+fn check_general(text: &str, options: &CheckOptions) -> Vec<TextIssue> {
     let mut out = Vec::new();
     let chars: Vec<(usize, char)> = text.char_indices().collect();
     for (index, &(at, c)) in chars.iter().enumerate() {
@@ -208,13 +286,16 @@ fn check_general(text: &str) -> Vec<TextIssue> {
     }
     let mut offset = 0usize;
     for line in text.split('\n') {
-        if grapheme_count(line) > MAX_LINE_GRAPHEMES {
+        if grapheme_count(line) > options.max_chars_per_line {
             out.push(issue(
                 "TX04",
                 Severity::Warning,
                 offset,
                 offset + line.len(),
-                "subtitle line longer than 42 grapheme clusters",
+                &format!(
+                    "subtitle line longer than {} grapheme clusters",
+                    options.max_chars_per_line
+                ),
                 None,
             ));
         }
