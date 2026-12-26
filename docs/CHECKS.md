@@ -9,7 +9,7 @@ is known the issue carries a suggestion, and the suggestion
 lands only when the user presses Apply fix.
 
 Layout limits are options, with these defaults. Characters per
-line 42, lines per cue 2, characters per second 20. Character
+line 42, lines per cue 2, characters per second 17. Character
 counts are grapheme clusters, so a Bangla conjunct counts as
 one. A caller may pass other limits through CheckOptions.
 
@@ -22,7 +22,7 @@ one. A caller may pass other limits through CheckOptions.
 | TX03 | warning | Extra space at a line edge, or a doubled space. Suggestion removes one space. | `আমি  বলি` |
 | TX04 | warning | Line longer than the characters per line limit, 42 by default. | A 43 character line |
 | TX05 | warning | Cue has more lines than the lines per cue limit, 2 by default. | Three lines in one cue |
-| TX06 | warning | Cue reads faster than the characters per second limit, 20 by default. | 33 characters in half a second |
+| TX06 | warning | Cue reads faster than the characters per second limit, 17 by default. | 33 characters in half a second |
 
 ## Bangla, BN
 
