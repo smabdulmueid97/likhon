@@ -1,0 +1,603 @@
+{
+  "version": 1,
+  "note": "Golden command cases. The Rust tests and the TypeScript mock both run every case and assert the same expect block, so the browser preview mock cannot drift from the Rust document.",
+  "cases": [
+    {
+      "name": "edit text keeps other cues",
+      "open": "1\n00:00:00,000 --> 00:00:02,000\nhello world\n\n2\n00:00:02,500 --> 00:00:04,500\nআমি বাংলায় বলি।\n\n3\n00:00:05,000 --> 00:00:07,000\nالسلام عليكم\n",
+      "steps": [
+        {
+          "command": "document_edit_text",
+          "args": {
+            "cue": 0,
+            "text": "hello there"
+          }
+        }
+      ],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 2000,
+            "text": "hello there"
+          },
+          {
+            "index": 2,
+            "start_ms": 2500,
+            "end_ms": 4500,
+            "text": "আমি বাংলায় বলি।"
+          },
+          {
+            "index": 3,
+            "start_ms": 5000,
+            "end_ms": 7000,
+            "text": "السلام عليكم"
+          }
+        ],
+        "dirty": true,
+        "can_undo": true,
+        "can_redo": false,
+        "issue_codes": []
+      }
+    },
+    {
+      "name": "set start time from text field",
+      "open": "1\n00:00:00,000 --> 00:00:02,000\nhello world\n\n2\n00:00:02,500 --> 00:00:04,500\nআমি বাংলায় বলি।\n\n3\n00:00:05,000 --> 00:00:07,000\nالسلام عليكم\n",
+      "steps": [
+        {
+          "command": "document_set_time",
+          "args": {
+            "cue": 1,
+            "field": "start",
+            "value": "00:00:02,600"
+          }
+        }
+      ],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 2000,
+            "text": "hello world"
+          },
+          {
+            "index": 2,
+            "start_ms": 2600,
+            "end_ms": 4500,
+            "text": "আমি বাংলায় বলি।"
+          },
+          {
+            "index": 3,
+            "start_ms": 5000,
+            "end_ms": 7000,
+            "text": "السلام عليكم"
+          }
+        ],
+        "dirty": true,
+        "can_undo": true,
+        "can_redo": false,
+        "issue_codes": []
+      }
+    },
+    {
+      "name": "nudge end by 100 ms",
+      "open": "1\n00:00:00,000 --> 00:00:02,000\nhello world\n\n2\n00:00:02,500 --> 00:00:04,500\nআমি বাংলায় বলি।\n\n3\n00:00:05,000 --> 00:00:07,000\nالسلام عليكم\n",
+      "steps": [
+        {
+          "command": "document_nudge",
+          "args": {
+            "cue": 2,
+            "field": "end",
+            "deltaMs": 100
+          }
+        }
+      ],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 2000,
+            "text": "hello world"
+          },
+          {
+            "index": 2,
+            "start_ms": 2500,
+            "end_ms": 4500,
+            "text": "আমি বাংলায় বলি।"
+          },
+          {
+            "index": 3,
+            "start_ms": 5000,
+            "end_ms": 7100,
+            "text": "السلام عليكم"
+          }
+        ],
+        "dirty": true,
+        "can_undo": true,
+        "can_redo": false,
+        "issue_codes": []
+      }
+    },
+    {
+      "name": "split at playhead and cursor",
+      "open": "1\n00:00:00,000 --> 00:00:02,000\nhello world\n\n2\n00:00:02,500 --> 00:00:04,500\nআমি বাংলায় বলি।\n\n3\n00:00:05,000 --> 00:00:07,000\nالسلام عليكم\n",
+      "steps": [
+        {
+          "command": "document_split",
+          "args": {
+            "cue": 0,
+            "atMs": 1000,
+            "textByte": 5
+          }
+        }
+      ],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 1000,
+            "text": "hello"
+          },
+          {
+            "index": 2,
+            "start_ms": 1000,
+            "end_ms": 2000,
+            "text": "world"
+          },
+          {
+            "index": 3,
+            "start_ms": 2500,
+            "end_ms": 4500,
+            "text": "আমি বাংলায় বলি।"
+          },
+          {
+            "index": 4,
+            "start_ms": 5000,
+            "end_ms": 7000,
+            "text": "السلام عليكم"
+          }
+        ],
+        "dirty": true,
+        "can_undo": true,
+        "can_redo": false,
+        "issue_codes": []
+      }
+    },
+    {
+      "name": "merge with next joins lines",
+      "open": "1\n00:00:00,000 --> 00:00:02,000\nhello world\n\n2\n00:00:02,500 --> 00:00:04,500\nআমি বাংলায় বলি।\n\n3\n00:00:05,000 --> 00:00:07,000\nالسلام عليكم\n",
+      "steps": [
+        {
+          "command": "document_merge_next",
+          "args": {
+            "cue": 0
+          }
+        }
+      ],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 4500,
+            "text": "hello world\nআমি বাংলায় বলি।"
+          },
+          {
+            "index": 2,
+            "start_ms": 5000,
+            "end_ms": 7000,
+            "text": "السلام عليكم"
+          }
+        ],
+        "dirty": true,
+        "can_undo": true,
+        "can_redo": false,
+        "issue_codes": []
+      }
+    },
+    {
+      "name": "delete renumbers",
+      "open": "1\n00:00:00,000 --> 00:00:02,000\nhello world\n\n2\n00:00:02,500 --> 00:00:04,500\nআমি বাংলায় বলি।\n\n3\n00:00:05,000 --> 00:00:07,000\nالسلام عليكم\n",
+      "steps": [
+        {
+          "command": "document_delete",
+          "args": {
+            "cue": 1
+          }
+        }
+      ],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 2000,
+            "text": "hello world"
+          },
+          {
+            "index": 2,
+            "start_ms": 5000,
+            "end_ms": 7000,
+            "text": "السلام عليكم"
+          }
+        ],
+        "dirty": true,
+        "can_undo": true,
+        "can_redo": false,
+        "issue_codes": []
+      }
+    },
+    {
+      "name": "add cue at playhead stops at next start",
+      "open": "1\n00:00:00,000 --> 00:00:02,000\nhello world\n\n2\n00:00:02,500 --> 00:00:04,500\nআমি বাংলায় বলি।\n\n3\n00:00:05,000 --> 00:00:07,000\nالسلام عليكم\n",
+      "steps": [
+        {
+          "command": "document_add_at",
+          "args": {
+            "playheadMs": 2200
+          }
+        }
+      ],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 2000,
+            "text": "hello world"
+          },
+          {
+            "index": 2,
+            "start_ms": 2200,
+            "end_ms": 2500,
+            "text": ""
+          },
+          {
+            "index": 3,
+            "start_ms": 2500,
+            "end_ms": 4500,
+            "text": "আমি বাংলায় বলি।"
+          },
+          {
+            "index": 4,
+            "start_ms": 5000,
+            "end_ms": 7000,
+            "text": "السلام عليكم"
+          }
+        ],
+        "dirty": true,
+        "can_undo": true,
+        "can_redo": false,
+        "issue_codes": []
+      }
+    },
+    {
+      "name": "shift all negative clamps at zero",
+      "open": "1\n00:00:00,000 --> 00:00:02,000\nhello world\n\n2\n00:00:02,500 --> 00:00:04,500\nআমি বাংলায় বলি।\n\n3\n00:00:05,000 --> 00:00:07,000\nالسلام عليكم\n",
+      "steps": [
+        {
+          "command": "document_shift_all",
+          "args": {
+            "deltaMs": -500
+          }
+        }
+      ],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 2000,
+            "text": "hello world"
+          },
+          {
+            "index": 2,
+            "start_ms": 2000,
+            "end_ms": 4000,
+            "text": "আমি বাংলায় বলি।"
+          },
+          {
+            "index": 3,
+            "start_ms": 4500,
+            "end_ms": 6500,
+            "text": "السلام عليكم"
+          }
+        ],
+        "dirty": true,
+        "can_undo": true,
+        "can_redo": false,
+        "issue_codes": []
+      }
+    },
+    {
+      "name": "undo then redo",
+      "open": "1\n00:00:00,000 --> 00:00:02,000\nhello world\n\n2\n00:00:02,500 --> 00:00:04,500\nআমি বাংলায় বলি।\n\n3\n00:00:05,000 --> 00:00:07,000\nالسلام عليكم\n",
+      "steps": [
+        {
+          "command": "document_edit_text",
+          "args": {
+            "cue": 0,
+            "text": "changed"
+          }
+        },
+        {
+          "command": "document_undo",
+          "args": {}
+        },
+        {
+          "command": "document_redo",
+          "args": {}
+        }
+      ],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 2000,
+            "text": "changed"
+          },
+          {
+            "index": 2,
+            "start_ms": 2500,
+            "end_ms": 4500,
+            "text": "আমি বাংলায় বলি।"
+          },
+          {
+            "index": 3,
+            "start_ms": 5000,
+            "end_ms": 7000,
+            "text": "السلام عليكم"
+          }
+        ],
+        "dirty": true,
+        "can_undo": true,
+        "can_redo": false,
+        "issue_codes": []
+      }
+    },
+    {
+      "name": "apply suggestion fixes double space",
+      "open": "1\n00:00:00,000 --> 00:00:02,000\nhello  world\n",
+      "steps": [
+        {
+          "command": "document_apply_suggestion",
+          "args": {
+            "cue": 0,
+            "suggestion": "hello world"
+          }
+        }
+      ],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 2000,
+            "text": "hello world"
+          }
+        ],
+        "dirty": true,
+        "can_undo": true,
+        "can_redo": false,
+        "issue_codes": []
+      }
+    },
+    {
+      "name": "export srt after edit",
+      "open": "1\n00:00:00,000 --> 00:00:02,000\nhello world\n\n2\n00:00:02,500 --> 00:00:04,500\nআমি বাংলায় বলি।\n\n3\n00:00:05,000 --> 00:00:07,000\nالسلام عليكم\n",
+      "steps": [
+        {
+          "command": "document_edit_text",
+          "args": {
+            "cue": 0,
+            "text": "hello there"
+          }
+        },
+        {
+          "command": "document_export",
+          "args": {
+            "format": "srt"
+          }
+        }
+      ],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 2000,
+            "text": "hello there"
+          },
+          {
+            "index": 2,
+            "start_ms": 2500,
+            "end_ms": 4500,
+            "text": "আমি বাংলায় বলি।"
+          },
+          {
+            "index": 3,
+            "start_ms": 5000,
+            "end_ms": 7000,
+            "text": "السلام عليكم"
+          }
+        ],
+        "dirty": true,
+        "can_undo": true,
+        "can_redo": false,
+        "issue_codes": [],
+        "export": "1\n00:00:00,000 --> 00:00:02,000\nhello there\n\n2\n00:00:02,500 --> 00:00:04,500\nআমি বাংলায় বলি।\n\n3\n00:00:05,000 --> 00:00:07,000\nالسلام عليكم\n\n"
+      }
+    },
+    {
+      "name": "export vtt",
+      "open": "1\n00:00:00,000 --> 00:00:02,000\nhello world\n\n2\n00:00:02,500 --> 00:00:04,500\nআমি বাংলায় বলি।\n\n3\n00:00:05,000 --> 00:00:07,000\nالسلام عليكم\n",
+      "steps": [
+        {
+          "command": "document_export",
+          "args": {
+            "format": "vtt"
+          }
+        }
+      ],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 2000,
+            "text": "hello world"
+          },
+          {
+            "index": 2,
+            "start_ms": 2500,
+            "end_ms": 4500,
+            "text": "আমি বাংলায় বলি।"
+          },
+          {
+            "index": 3,
+            "start_ms": 5000,
+            "end_ms": 7000,
+            "text": "السلام عليكم"
+          }
+        ],
+        "dirty": false,
+        "can_undo": false,
+        "can_redo": false,
+        "issue_codes": [],
+        "export": "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nhello world\n\n00:00:02.500 --> 00:00:04.500\nআমি বাংলায় বলি।\n\n00:00:05.000 --> 00:00:07.000\nالسلام عليكم\n\n"
+      }
+    },
+    {
+      "name": "mark saved clears dirty",
+      "open": "1\n00:00:00,000 --> 00:00:02,000\nhello world\n\n2\n00:00:02,500 --> 00:00:04,500\nআমি বাংলায় বলি।\n\n3\n00:00:05,000 --> 00:00:07,000\nالسلام عليكم\n",
+      "steps": [
+        {
+          "command": "document_edit_text",
+          "args": {
+            "cue": 0,
+            "text": "changed"
+          }
+        },
+        {
+          "command": "document_mark_saved",
+          "args": {}
+        }
+      ],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 2000,
+            "text": "changed"
+          },
+          {
+            "index": 2,
+            "start_ms": 2500,
+            "end_ms": 4500,
+            "text": "আমি বাংলায় বলি।"
+          },
+          {
+            "index": 3,
+            "start_ms": 5000,
+            "end_ms": 7000,
+            "text": "السلام عليكم"
+          }
+        ],
+        "dirty": false,
+        "can_undo": true,
+        "can_redo": false,
+        "issue_codes": []
+      }
+    },
+    {
+      "name": "layout issues three lines and double space",
+      "open": "1\n00:00:00,000 --> 00:00:03,000\none  two\nthree\nfour\n",
+      "steps": [],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 3000,
+            "text": "one  two\nthree\nfour"
+          }
+        ],
+        "dirty": false,
+        "can_undo": false,
+        "can_redo": false,
+        "issue_codes": [
+          "TX05",
+          "TX03"
+        ]
+      }
+    },
+    {
+      "name": "fast cue gets characters per second issue",
+      "open": "1\n00:00:00,000 --> 00:00:00,500\nthis cue is far too fast to read\n",
+      "steps": [],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 500,
+            "text": "this cue is far too fast to read"
+          }
+        ],
+        "dirty": false,
+        "can_undo": false,
+        "can_redo": false,
+        "issue_codes": [
+          "TX06"
+        ]
+      }
+    },
+    {
+      "name": "split at cue edge errors and changes nothing",
+      "open": "1\n00:00:00,000 --> 00:00:02,000\nhello world\n\n2\n00:00:02,500 --> 00:00:04,500\nআমি বাংলায় বলি।\n\n3\n00:00:05,000 --> 00:00:07,000\nالسلام عليكم\n",
+      "steps": [
+        {
+          "command": "document_split",
+          "args": {
+            "cue": 0,
+            "atMs": 2000,
+            "textByte": 5
+          },
+          "expect_error": true
+        }
+      ],
+      "expect": {
+        "cues": [
+          {
+            "index": 1,
+            "start_ms": 0,
+            "end_ms": 2000,
+            "text": "hello world"
+          },
+          {
+            "index": 2,
+            "start_ms": 2500,
+            "end_ms": 4500,
+            "text": "আমি বাংলায় বলি।"
+          },
+          {
+            "index": 3,
+            "start_ms": 5000,
+            "end_ms": 7000,
+            "text": "السلام عليكم"
+          }
+        ],
+        "dirty": false,
+        "can_undo": false,
+        "can_redo": false,
+        "issue_codes": []
+      }
+    }
+  ]
+}
