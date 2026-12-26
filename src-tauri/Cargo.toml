@@ -16,6 +16,8 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# System file dialog for the transcribe media and model pickers.
+tauri-plugin-dialog = "2"
 # Whisper engine on desktop only in T4. Mobile builds keep the
 # apk under 15 MB and return a plain error until the mobile
 # engine ticket. The model file is never bundled anywhere.
