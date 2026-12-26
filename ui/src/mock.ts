@@ -24,7 +24,7 @@ import {
 const MAX_UNDO = 100;
 const MAX_CHARS_PER_LINE = 42;
 const MAX_LINES_PER_CUE = 2;
-const MAX_CHARS_PER_SECOND = 20;
+const MAX_CHARS_PER_SECOND = 17;
 
 function cloneCues(cues: readonly Cue[]): Cue[] {
   return cues.map((cue) => ({ ...cue }));
