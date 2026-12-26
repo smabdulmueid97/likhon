@@ -316,6 +316,7 @@ fn document_mark_saved(state: State<'_, DocumentState>) -> Result<SnapshotOut, S
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .manage(TranscribeState::default())
         .manage(DocumentState::default())
         .invoke_handler(tauri::generate_handler![
