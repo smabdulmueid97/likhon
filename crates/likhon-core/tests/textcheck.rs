@@ -380,3 +380,48 @@ proptest! {
         }
     }
 }
+
+#[test]
+fn tx05_three_lines_trigger_and_two_lines_clean() {
+    use likhon_core::textcheck::{check_cue, CheckOptions};
+    let options = CheckOptions::default();
+    assert!(has(
+        &check_cue("one\ntwo\nthree", 0, 3000, &options),
+        "TX05"
+    ));
+    assert!(!has(&check_cue("one\ntwo", 0, 3000, &options), "TX05"));
+}
+
+#[test]
+fn tx06_fast_cue_triggers_and_slow_cue_clean() {
+    use likhon_core::textcheck::{check_cue, CheckOptions};
+    let options = CheckOptions::default();
+    assert!(has(
+        &check_cue("this cue is far too fast to read", 0, 500, &options),
+        "TX06"
+    ));
+    assert!(!has(&check_cue("slow enough", 0, 2000, &options), "TX06"));
+}
+
+#[test]
+fn layout_options_change_the_limits() {
+    use likhon_core::textcheck::{check_cue, CheckOptions};
+    let strict = CheckOptions {
+        max_chars_per_line: 5,
+        max_lines_per_cue: 1,
+        max_chars_per_second: 5,
+    };
+    let issues = check_cue("longer line\nsecond", 0, 1000, &strict);
+    assert!(has(&issues, "TX04"));
+    assert!(has(&issues, "TX05"));
+    assert!(has(&issues, "TX06"));
+    let relaxed = CheckOptions {
+        max_chars_per_line: 80,
+        max_lines_per_cue: 4,
+        max_chars_per_second: 60,
+    };
+    let issues = check_cue("longer line\nsecond", 0, 1000, &relaxed);
+    assert!(!has(&issues, "TX04"));
+    assert!(!has(&issues, "TX05"));
+    assert!(!has(&issues, "TX06"));
+}

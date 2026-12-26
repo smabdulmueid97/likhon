@@ -312,3 +312,32 @@ fn ten_thousand_cues_open_and_edit() {
     assert_eq!(d.cues()[9_999].text, "last edited");
     assert_eq!(d.cues()[0].text, "cue 0");
 }
+
+#[test]
+fn untouched_cues_byte_for_byte_through_export_and_reparse() {
+    // The integration form Claude asked for. Open the fixture,
+    // edit one cue through the same Document methods the Tauri
+    // commands call, export both formats, parse the exports
+    // back and compare every untouched cue byte for byte.
+    let mut d = doc();
+    let before = d.cues().to_vec();
+    d.edit_text(1, "edited cue").unwrap();
+    for format in [Format::Srt, Format::Vtt] {
+        let exported = d.export(format);
+        let back = Document::open(&exported).unwrap();
+        assert_eq!(back.cues().len(), before.len());
+        for (position, (got, want)) in back.cues().iter().zip(before.iter()).enumerate() {
+            assert_eq!(got.start_ms, want.start_ms, "cue {position} start");
+            assert_eq!(got.end_ms, want.end_ms, "cue {position} end");
+            if position == 1 {
+                assert_eq!(got.text, "edited cue");
+            } else {
+                assert_eq!(
+                    got.text.as_bytes(),
+                    want.text.as_bytes(),
+                    "cue {position} text bytes"
+                );
+            }
+        }
+    }
+}
