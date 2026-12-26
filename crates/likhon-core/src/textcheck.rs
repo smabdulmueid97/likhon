@@ -68,7 +68,7 @@ pub const MAX_LINE_GRAPHEMES: usize = 42;
 
 /// Layout limits for one cue. The defaults are the subtitle
 /// norms Likhon ships with, 42 characters per line, 2 lines
-/// per cue and 20 characters per second. A caller may pass
+/// per cue and 17 characters per second. A caller may pass
 /// other limits, for a phone screen or a broadcast spec.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CheckOptions {
@@ -86,7 +86,7 @@ impl Default for CheckOptions {
         Self {
             max_chars_per_line: MAX_LINE_GRAPHEMES,
             max_lines_per_cue: 2,
-            max_chars_per_second: 20,
+            max_chars_per_second: 17,
         }
     }
 }
